@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Terminal Portfolio</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#0f1620;
+      --text:#d7e1ea;
+      --muted:#8aa0b2;
+      --green:#5CFF8A;
+      --cyan:#4AD6FF;
+      --yellow:#FFD166;
+      --red:#FF4D6D;
+      --border:rgba(255,255,255,.08);
+      --shadow: 0 12px 40px rgba(0,0,0,.4);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    body{
+      margin:0;
+      background: radial-gradient(1200px 800px at 20% 10%, rgba(74,214,255,.08), transparent 60%),
+                  radial-gradient(900px 700px at 90% 30%, rgba(92,255,138,.06), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      font-family:var(--mono);
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+
+    .wrap{
+      width:min(980px, 100%);
+      height:min(720px, 100%);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      background: rgba(15,22,32,.72);
+      backdrop-filter: blur(10px);
+      border-radius:14px;
+      box-shadow: var(--shadow);
+    }
+
+    .dots{
+      display:flex;
+      gap:7px;
+      align-items:center;
+    }
+    .dot{ width:10px; height:10px; border-radius:999px; }
+    .dot.red{ background: var(--red); }
+    .dot.yellow{ background: var(--yellow); }
+    .dot.green{ background: var(--green); }
+
+    .title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+      flex:1;
+    }
+    .badge{
+      font-size:12px;
+      color:rgba(215,225,234,.9);
+      border:1px solid var(--border);
+      padding:4px 8px;
+      border-radius:999px;
+      background: rgba(0,0,0,.25);
+      white-space:nowrap;
+    }
+    .hint{
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .terminal{
+      flex:1;
+      border:1px solid var(--border);
+      background: rgba(15,22,32,.6);
+      backdrop-filter: blur(10px);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .screen{
+      flex:1;
+      padding:16px;
+      overflow:auto;
+      scroll-behavior:smooth;
+      line-height:1.45;
+      font-size:14px;
+    }
+
+    .line{ margin: 0 0 8px 0; }
+    .prompt{
+      color: var(--muted);
+    }
+    .user{
+      color: var(--cyan);
+    }
+    .host{
+      color: var(--green);
+    }
+    .path{
+      color: rgba(255,255,255,.78);
+    }
+    .cmd{
+      color: var(--text);
+    }
+
+    .out{ color: rgba(215,225,234,.92); }
+    .muted{ color: var(--muted); }
+    .ok{ color: var(--green); }
+    .warn{ color: var(--yellow); }
+    .err{ color: var(--red); }
+
+    .kbd{
+      display:inline-block;
+      padding:1px 6px;
+      border:1px solid var(--border);
+      border-bottom-color: rgba(255,255,255,.18);
+      border-radius:7px;
+      background: rgba(0,0,0,.25);
+      font-size:12px;
+      color:rgba(215,225,234,.9);
+      margin:0 2px;
+    }
+
+    .inputRow{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding:12px 14px;
+      border-top:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+    }
+
+    .inputRow .ps1{
+      white-space:nowrap;
+      user-select:none;
+      font-size:14px;
+    }
+
+    input{
+      flex:1;
+      background: transparent;
+      border:none;
+      outline:none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size:14px;
+      padding:8px 0;
+      min-width: 0;
+    }
+
+    .chips{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      padding:0 14px 14px 14px;
+      border-top:1px solid var(--border);
+      background: rgba(0,0,0,.10);
+    }
+    .chip{
+      cursor:pointer;
+      user-select:none;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: rgba(215,225,234,.9);
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+    }
+    .chip:hover{ background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); }
+    .chip:active{ transform: translateY(1px); }
+
+    .glow{
+      position:absolute;
+      inset:-2px;
+      pointer-events:none;
+      border-radius:20px;
+      background: linear-gradient(120deg, rgba(74,214,255,.14), rgba(92,255,138,.10), rgba(255,209,102,.10));
+      filter: blur(22px);
+      opacity:.35;
+      z-index:-1;
+    }
+
+    @media (max-width: 520px){
+      .hint{ display:none; }
+      .screen{ font-size:13px; padding:14px; }
+      .inputRow{ padding:10px 12px; }
+      .chips{ padding:0 12px 12px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="dots" aria-hidden="true">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="title">
+        <span class="badge">portfolio@terminal</span>
+        <div class="hint">Type <span class="kbd">help</span> • Use <span class="kbd">Tab</span> to autocomplete • <span class="kbd">↑</span>/<span class="kbd">↓</span> history</div>
+      </div>
+      <div class="badge" id="clock">--:--</div>
+    </div>
+
+    <div class="terminal">
+      <div class="glow"></div>
+      <div class="screen" id="screen" role="log" aria-live="polite"></div>
+
+      <div class="inputRow">
+        <div class="ps1" id="ps1">
+          <span class="prompt">
+            <span class="user">yash</span>@<span class="host">portfolio</span>:<span class="path">~</span>$
+          </span>
+        </div>
+        <input id="cmdInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="type a command… (try: help)" />
+      </div>
+
+      <div class="chips" id="chips">
+        <div class="chip" data-cmd="help">help</div>
+        <div class="chip" data-cmd="about">about</div>
+        <div class="chip" data-cmd="skills">skills</div>
+        <div class="chip" data-cmd="projects">projects</div>
+        <div class="chip" data-cmd="experience">experience</div>
+        <div class="chip" data-cmd="resume">resume</div>
+        <div class="chip" data-cmd="contact">contact</div>
+        <div class="chip" data-cmd="clear">clear</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== Customize your data here ======
+   const PROFILE = {
+  name: "Yash Sen",
+  role: "Software Engineer | Java & Spring Boot",
+  location: "Indore, Madhya Pradesh, India",
+  tagline: "Backend-focused engineer building enterprise REST APIs and scalable web applications.",
+  email: "yashsenown3172@gmail.com",
+  github: "https://github.com/yash31-sen",
+  linkedin: "https://linkedin.com/in/yash-sen-2a6071227",
+  resumeUrl: "", // add your resume PDF link here
+
+  skills: {
+    "Programming": ["Java"],
+    "Frontend": ["Angular", "HTML5", "CSS3"],
+    "Backend": ["Spring Boot", "Spring Security", "REST APIs", "JPA/Hibernate"],
+    "Database": ["MySQL"],
+    "Cloud & Tools": ["AWS EC2", "AWS S3", "IAM", "Git", "GitHub"],
+    "Concepts": ["MVC", "OOPs", "SDLC", "Dependency Injection", "IoC"],
+    "Methodology": ["Agile", "Scrum"]
+  },
+
+  projects: [
+    {
+      name: "Train Ticket Management System",
+      desc: "Full-stack enterprise-style web application for booking and managing train tickets.",
+      stack: ["Spring Boot", "Angular", "MySQL", "Spring Security"],
+      highlights: [
+        "Developed REST APIs for booking, seat availability, and user management.",
+        "Implemented role-based authentication using Spring Security.",
+        "Integrated Angular frontend with backend using HTTP APIs and validations.",
+        "Used modular service-based architecture for scalability."
+      ],
+      links: { code: "", demo: "" }
+    },
+    {
+      name: "AR App For Monuments – SIH 2023",
+      desc: "Augmented Reality mobile application showcasing Indian monuments with 3D visualization.",
+      stack: ["Unity", "Firebase", "Blender"],
+      highlights: [
+        "Built interactive monument viewing modes with AR experience.",
+        "Displayed monument details with advanced 3D models.",
+        "Focused on cultural heritage education through immersive UI."
+      ],
+      links: { code: "", demo: "" }
+    }
+  ],
+
+  experience: [
+    {
+      company: "Tata Consultancy Services",
+      title: "Application Developer (ASE-T)",
+      duration: "Jan 2025 – Present",
+      points: [
+        "Enhanced enterprise web applications by optimizing workflows and reducing manual user actions.",
+        "Developed backend services and integrations using REST APIs.",
+        "Collaborated with cross-functional teams to improve application usability.",
+        "Participated in Agile ceremonies including sprint planning, stand-ups, and code reviews."
+      ]
+    }
+  ],
+
+  education: [
+    {
+      degree: "B.Tech – Computer Science and Engineering",
+      school: "Gyan Ganga Institute of Technology and Sciences (RGPV), Jabalpur",
+      year: "2020 – 2024 | CGPA: 8.67"
+    }
+  ],
+
+  certifications: [
+    { name: "AWS Certified Solutions Architect – Associate", year: "" },
+    { name: "Oracle Academy – Java Programming", year: "" }
+  ]
+};
+
+    // ====== Terminal engine ======
+    const screen = document.getElementById("screen");
+    const input = document.getElementById("cmdInput");
+    const clock = document.getElementById("clock");
+    const chips = document.getElementById("chips");
+
+    let cwd = "~";
+    const history = [];
+    let hIndex = -1;
+
+    const COMMANDS = [
+      "help","about","skills","projects","experience","resume","contact",
+      "whoami","ls","pwd","clear","theme","echo","date","open"
+    ];
+
+    const THEMES = {
+      dark: {
+        "--bg":"#0b0f14",
+        "--panel":"#0f1620",
+        "--text":"#d7e1ea",
+        "--muted":"#8aa0b2",
+        "--green":"#5CFF8A",
+        "--cyan":"#4AD6FF",
+        "--yellow":"#FFD166",
+        "--red":"#FF4D6D",
+        "--border":"rgba(255,255,255,.08)"
+      },
+      amber: {
+        "--bg":"#0f0b06",
+        "--panel":"#161109",
+        "--text":"#ffe9c7",
+        "--muted":"#caa97a",
+        "--green":"#ffd166",
+        "--cyan":"#ffdd99",
+        "--yellow":"#ffd166",
+        "--red":"#ff7a7a",
+        "--border":"rgba(255,233,199,.12)"
+      },
+      ocean: {
+        "--bg":"#07131a",
+        "--panel":"#0a1b25",
+        "--text":"#dff6ff",
+        "--muted":"#85b6c8",
+        "--green":"#6ef3d6",
+        "--cyan":"#4ad6ff",
+        "--yellow":"#ffd166",
+        "--red":"#ff4d6d",
+        "--border":"rgba(223,246,255,.10)"
+      }
+    };
+
+    let activeTheme = "dark";
+
+    function setTheme(name){
+      const t = THEMES[name];
+      if(!t) return false;
+      Object.entries(t).forEach(([k,v]) => document.documentElement.style.setProperty(k,v));
+      activeTheme = name;
+      return true;
+    }
+
+    function nowTime(){
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2,"0");
+      const mm = String(d.getMinutes()).padStart(2,"0");
+      clock.textContent = `${hh}:${mm}`;
+    }
+    setInterval(nowTime, 1000);
+    nowTime();
+
+    function scrollToBottom(){
+      screen.scrollTop = screen.scrollHeight;
+    }
+
+    function printLine(html){
+      const p = document.createElement("div");
+      p.className = "line";
+      p.innerHTML = html;
+      screen.appendChild(p);
+      scrollToBottom();
+    }
+
+    function ps1(){
+      return `<span class="prompt"><span class="user">yash</span>@<span class="host">portfolio</span>:<span class="path">${cwd}</span>$</span>`;
+    }
+
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g, (m)=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function intro(){
+      printLine(`<span class="ok">Welcome.</span> This is <span class="cmd">${PROFILE.name}</span>'s terminal portfolio.`);
+      printLine(`Type <span class="kbd">help</span> to see commands. Tip: <span class="kbd">Tab</span> autocomplete.`);
+      printLine(`<span class="muted">${PROFILE.role}</span> • ${PROFILE.tagline}`);
+      printLine(`<span class="muted">---</span>`);
+    }
+
+    function help(){
+      printLine(`<span class="out">Available commands:</span>`);
+      printLine(`<span class="muted">core:</span> <span class="cmd">about</span>, <span class="cmd">skills</span>, <span class="cmd">projects</span>, <span class="cmd">experience</span>, <span class="cmd">resume</span>, <span class="cmd">contact</span>`);
+      printLine(`<span class="muted">unix:</span> <span class="cmd">whoami</span>, <span class="cmd">pwd</span>, <span class="cmd">ls</span>, <span class="cmd">date</span>, <span class="cmd">echo</span> &lt;text&gt;, <span class="cmd">clear</span>`);
+      printLine(`<span class="muted">extras:</span> <span class="cmd">theme</span> [dark|amber|ocean], <span class="cmd">open</span> [github|linkedin|resume|email]`);
+    }
+
+    function about(){
+      printLine(`<span class="out"><span class="ok">${PROFILE.name}</span> — ${PROFILE.role}</span>`);
+      printLine(`<span class="muted">${PROFILE.location}</span>`);
+      printLine(`<span class="out">${PROFILE.tagline}</span>`);
+    }
+
+    function skills(){
+      printLine(`<span class="out"><span class="ok">Skills</span> (grouped)</span>`);
+      for(const [group, list] of Object.entries(PROFILE.skills)){
+        printLine(`<span class="muted">${group}:</span> <span class="out">${list.map(escapeHtml).join(", ")}</span>`);
+      }
+    }
+
+    function projects(){
+      printLine(`<span class="out"><span class="ok">Projects</span> (top picks)</span>`);
+      PROFILE.projects.forEach((p, idx) => {
+        const stack = p.stack.map(s=>`<span class="kbd">${escapeHtml(s)}</span>`).join(" ");
+        const hl = p.highlights.map(x=>`• ${escapeHtml(x)}`).join("<br/>");
+        const code = p.links.code ? `<span class="muted">code:</span> <span class="cmd">${escapeHtml(p.links.code)}</span>` : "";
+        const demo = p.links.demo ? `<br/><span class="muted">demo:</span> <span class="cmd">${escapeHtml(p.links.demo)}</span>` : "";
+        printLine(`<span class="out"><span class="ok">${idx+1}.</span> ${escapeHtml(p.name)}</span>`);
+        printLine(`<span class="muted">${escapeHtml(p.desc)}</span><br/>${stack}<br/><span class="out">${hl}</span><br/>${code}${demo}`);
+        printLine(`<span class="muted">---</span>`);
+      });
+    }
+
+    function experience(){
+      printLine(`<span class="out"><span class="ok">Experience</span></span>`);
+      PROFILE.experience.forEach((e) => {
+        printLine(`<span class="out"><span class="ok">${escapeHtml(e.company)}</span> — ${escapeHtml(e.title)} <span class="muted">(${escapeHtml(e.duration)})</span></span>`);
+        e.points.forEach(pt => printLine(`<span class="out">• ${escapeHtml(pt)}</span>`));
+        printLine(`<span class="muted">---</span>`);
+      });
+
+      if(PROFILE.education?.length){
+        printLine(`<span class="out"><span class="ok">Education</span></span>`);
+        PROFILE.education.forEach(ed => {
+          printLine(`<span class="out">• ${escapeHtml(ed.degree)} — ${escapeHtml(ed.school)} <span class="muted">(${escapeHtml(ed.year)})</span></span>`);
+        });
+      }
+      if(PROFILE.certifications?.length){
+        printLine(`<span class="out"><span class="ok">Certifications</span></span>`);
+        PROFILE.certifications.forEach(c => printLine(`<span class="out">• ${escapeHtml(c.name)} <span class="muted">(${escapeHtml(c.year)})</span></span>`));
+      }
+    }
+
+    function resume(){
+      printLine(`<span class="out"><span class="ok">Resume</span></span>`);
+      if(PROFILE.resumeUrl && PROFILE.resumeUrl.startsWith("http")){
+        printLine(`Open: <span class="cmd">${escapeHtml(PROFILE.resumeUrl)}</span>`);
+        printLine(`<span class="muted">Tip:</span> type <span class="cmd">open resume</span>`);
+      } else {
+        printLine(`<span class="warn">Resume link not set.</span> Update <span class="cmd">PROFILE.resumeUrl</span> in code.`);
+      }
+    }
+
+    function contact(){
+      printLine(`<span class="out"><span class="ok">Contact</span></span>`);
+      printLine(`<span class="muted">email:</span> <span class="cmd">${escapeHtml(PROFILE.email)}</span>`);
+      printLine(`<span class="muted">github:</span> <span class="cmd">${escapeHtml(PROFILE.github)}</span>`);
+      printLine(`<span class="muted">linkedin:</span> <span class="cmd">${escapeHtml(PROFILE.linkedin)}</span>`);
+      printLine(`<span class="muted">Tip:</span> type <span class="cmd">open github</span> or <span class="cmd">open linkedin</span>`);
+    }
+
+    function whoami(){
+      printLine(`<span class="out">${escapeHtml(PROFILE.name.toLowerCase().replace(/\s+/g,'_'))}</span>`);
+    }
+
+    function pwd(){
+      printLine(`<span class="out">/home/yash</span>`);
+    }
+
+    function ls(){
+      const files = ["about.txt","skills.json","projects.md","experience.log","resume.pdf","contact.vcf"];
+      printLine(`<span class="out">${files.map(f=>`<span class="kbd">${f}</span>`).join(" ")}</span>`);
+    }
+
+    function doDate(){
+      printLine(`<span class="out">${new Date().toString()}</span>`);
+    }
+
+    function doEcho(args){
+      printLine(`<span class="out">${escapeHtml(args.join(" "))}</span>`);
+    }
+
+    function clear(){
+      screen.innerHTML = "";
+    }
+
+    function openTarget(target){
+      const map = {
+        github: PROFILE.github,
+        linkedin: PROFILE.linkedin,
+        resume: PROFILE.resumeUrl,
+        email: `mailto:${PROFILE.email}`
+      };
+      const url = map[target];
+      if(!url || !url.startsWith("http") && !url.startsWith("mailto:")){
+        printLine(`<span class="err">Cannot open:</span> <span class="cmd">${escapeHtml(target||"")}</span>`);
+        return;
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+      printLine(`<span class="ok">Opened</span> <span class="cmd">${escapeHtml(target)}</span>`);
+    }
+
+    function runCommand(raw){
+      const trimmed = raw.trim();
+      if(!trimmed) return;
+
+      // Show the entered command with prompt
+      printLine(`${ps1()} <span class="cmd">${escapeHtml(trimmed)}</span>`);
+
+      const parts = trimmed.split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+      const args = parts.slice(1);
+
+      switch(cmd){
+        case "help": help(); break;
+        case "about": about(); break;
+        case "skills": skills(); break;
+        case "projects": projects(); break;
+        case "experience": experience(); break;
+        case "resume": resume(); break;
+        case "contact": contact(); break;
+
+        case "whoami": whoami(); break;
+        case "pwd": pwd(); break;
+        case "ls": ls(); break;
+        case "date": doDate(); break;
+        case "echo": doEcho(args); break;
+        case "clear": clear(); break;
+
+        case "theme": {
+          const t = (args[0]||"").toLowerCase();
+          if(!t){
+            printLine(`<span class="out">theme:</span> <span class="cmd">${activeTheme}</span>`);
+            printLine(`<span class="muted">Available:</span> dark, amber, ocean`);
+          } else if(setTheme(t)){
+            printLine(`<span class="ok">Theme set:</span> <span class="cmd">${escapeHtml(t)}</span>`);
+          } else {
+            printLine(`<span class="err">Unknown theme:</span> <span class="cmd">${escapeHtml(t)}</span>`);
+          }
+          break;
+        }
+
+        case "open": {
+          const target = (args[0]||"").toLowerCase();
+          if(!target){
+            printLine(`<span class="muted">Usage:</span> <span class="cmd">open github</span> | <span class="cmd">open linkedin</span> | <span class="cmd">open resume</span> | <span class="cmd">open email</span>`);
+          } else {
+            openTarget(target);
+          }
+          break;
+        }
+
+        default:
+          printLine(`<span class="err">Command not found:</span> <span class="cmd">${escapeHtml(cmd)}</span>`);
+          printLine(`<span class="muted">Type</span> <span class="cmd">help</span> <span class="muted">to see available commands.</span>`);
+      }
+    }
+
+    // Autocomplete with Tab
+    function autocomplete(current){
+      const t = current.trim();
+      if(!t) return current;
+
+      const parts = t.split(/\s+/);
+      const first = parts[0].toLowerCase();
+
+      // autocomplete command itself
+      if(parts.length === 1){
+        const matches = COMMANDS.filter(c => c.startsWith(first));
+        if(matches.length === 1) return matches[0] + " ";
+        if(matches.length > 1){
+          printLine(`<span class="muted">${matches.join("  ")}</span>`);
+          return current;
+        }
+      }
+
+      // autocomplete open targets
+      if(parts[0].toLowerCase() === "open" && parts.length === 2){
+        const opt = ["github","linkedin","resume","email"];
+        const pref = parts[1].toLowerCase();
+        const matches = opt.filter(o => o.startsWith(pref));
+        if(matches.length === 1) return `open ${matches[0]} `;
+        if(matches.length > 1){
+          printLine(`<span class="muted">${matches.join("  ")}</span>`);
+          return current;
+        }
+      }
+
+      // autocomplete themes
+      if(parts[0].toLowerCase() === "theme" && parts.length === 2){
+        const opt = Object.keys(THEMES);
+        const pref = parts[1].toLowerCase();
+        const matches = opt.filter(o => o.startsWith(pref));
+        if(matches.length === 1) return `theme ${matches[0]} `;
+        if(matches.length > 1){
+          printLine(`<span class="muted">${matches.join("  ")}</span>`);
+          return current;
+        }
+      }
+
+      return current;
+    }
+
+    // Input handlers
+    input.addEventListener("keydown", (e) => {
+      if(e.key === "Enter"){
+        const raw = input.value;
+        history.push(raw);
+        hIndex = history.length;
+        input.value = "";
+        runCommand(raw);
+      }
+      if(e.key === "ArrowUp"){
+        e.preventDefault();
+        if(history.length === 0) return;
+        hIndex = Math.max(0, hIndex - 1);
+        input.value = history[hIndex] ?? "";
+        queueMicrotask(() => input.setSelectionRange(input.value.length, input.value.length));
+      }
+      if(e.key === "ArrowDown"){
+        e.preventDefault();
+        if(history.length === 0) return;
+        hIndex = Math.min(history.length, hIndex + 1);
+        input.value = history[hIndex] ?? "";
+        queueMicrotask(() => input.setSelectionRange(input.value.length, input.value.length));
+      }
+      if(e.key === "Tab"){
+        e.preventDefault();
+        input.value = autocomplete(input.value);
+      }
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l"){
+        e.preventDefault();
+        clear();
+      }
+    });
+
+    // Click chips to run
+    chips.addEventListener("click", (e) => {
+      const el = e.target.closest(".chip");
+      if(!el) return;
+      const cmd = el.getAttribute("data-cmd");
+      input.value = cmd;
+      input.focus();
+      // run immediately (optional)
+      runCommand(cmd);
+      history.push(cmd);
+      hIndex = history.length;
+      input.value = "";
+    });
+
+    // Focus input on click anywhere in terminal
+    document.querySelector(".terminal").addEventListener("mousedown", () => input.focus());
+
+    // First paint
+    intro();
+    help();
+    input.focus();
+  </script>
+</body>
+</html>
